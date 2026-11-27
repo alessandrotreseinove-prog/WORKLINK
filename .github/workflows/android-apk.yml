@@ -27,7 +27,16 @@ jobs:
           npx capacitor-assets generate --android
       - run: npx cap sync android
       - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
+      - name: Verify APK signature and package
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          TOOLS=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$TOOLS" verify --verbose --print-certs "$APK"
+          "$(dirname "$TOOLS")/aapt" dump badging "$APK"
+          unzip -t "$APK"
+          cp "$APK" WORKLINK.apk
+          sha256sum WORKLINK.apk
       - uses: actions/upload-artifact@v4
         with:
           name: WORKLINK-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: WORKLINK.apk
