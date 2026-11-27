@@ -1,0 +1,16 @@
+create table public.profiles(id uuid primary key references auth.users on delete cascade,name text not null);
+create table public.posts(id uuid primary key default gen_random_uuid(),author uuid not null references public.profiles on delete cascade,title text not null,body text not null,kind text not null,sector text not null,price numeric check(price>=0),created_at timestamptz default now());
+create table public.messages(id uuid primary key default gen_random_uuid(),sender uuid not null references public.profiles on delete cascade,recipient uuid not null references public.profiles on delete cascade,body text not null check(length(body) between 1 and 10000),created_at timestamptz default now());
+alter table public.profiles enable row level security;
+alter table public.posts enable row level security;
+alter table public.messages enable row level security;
+create policy profiles_read on public.profiles for select to authenticated using(true);
+create policy profiles_edit on public.profiles for update to authenticated using(id=auth.uid()) with check(id=auth.uid());
+create policy posts_read on public.posts for select to authenticated using(true);
+create policy posts_insert on public.posts for insert to authenticated with check(author=auth.uid());
+create policy posts_delete on public.posts for delete to authenticated using(author=auth.uid());
+create policy messages_read on public.messages for select to authenticated using(sender=auth.uid() or recipient=auth.uid());
+create policy messages_send on public.messages for insert to authenticated with check(sender=auth.uid());
+create function public.new_profile() returns trigger language plpgsql security definer set search_path='' as $$begin insert into public.profiles(id,name) values(new.id,coalesce(nullif(new.raw_user_meta_data->>'name',''),'Professionista'));return new;end;$$;
+create trigger new_profile after insert on auth.users for each row execute function public.new_profile();
+alter publication supabase_realtime add table public.posts,public.messages;
