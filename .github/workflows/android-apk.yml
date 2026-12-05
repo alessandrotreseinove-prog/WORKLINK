@@ -12,8 +12,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
-      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+      - name: Verify Android SDK availability
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          test -d "$ANDROID_HOME/platforms/android-35"
+          test -d "$ANDROID_HOME/build-tools"
       - run: npm install
       - run: npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/assets
       - run: npm run build
