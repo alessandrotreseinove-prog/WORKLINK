@@ -25,7 +25,7 @@ jobs:
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
       - name: Set diagnostic app identity
         run: |
-          node -e 'const fs=require("fs");const p="capacitor.config.json";const c=JSON.parse(fs.readFileSync(p,"utf8"));c.appId="com.worklink.mobile.diagnostic";c.appName="WORKLINK Test";fs.writeFileSync(p,JSON.stringify(c,null,2)+"\\n")'
+          node -e 'const fs=require("fs");const p="capacitor.config.json";const c=JSON.parse(fs.readFileSync(p,"utf8"));c.appId="com.worklink.mobile.diagnostic";c.appName="WORKLINK Test";fs.writeFileSync(p,JSON.stringify(c,null,2))'
       - run: npx cap add android
       - run: |
           sudo apt-get install -y librsvg2-bin
