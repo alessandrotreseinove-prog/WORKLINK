@@ -23,6 +23,9 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+      - name: Set diagnostic app identity
+        run: |
+          node -e 'const fs=require("fs");const p="capacitor.config.json";const c=JSON.parse(fs.readFileSync(p,"utf8"));c.appId="com.worklink.mobile.diagnostic";c.appName="WORKLINK Test";fs.writeFileSync(p,JSON.stringify(c,null,2)+"\\n")'
       - run: npx cap add android
       - run: |
           sudo apt-get install -y librsvg2-bin
@@ -38,8 +41,8 @@ jobs:
           "$TOOLS" verify --verbose --print-certs "$APK"
           "$(dirname "$TOOLS")/aapt" dump badging "$APK"
           unzip -t "$APK"
-          cp "$APK" WORKLINK.apk
-          sha256sum WORKLINK.apk
+          cp "$APK" WORKLINK-DIAGNOSTIC.apk
+          sha256sum WORKLINK-DIAGNOSTIC.apk
       - name: Inspect Android install compatibility
         run: |
           APK=android/app/build/outputs/apk/debug/app-debug.apk
@@ -49,6 +52,6 @@ jobs:
           ls -lh "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: WORKLINK-APK
-          path: WORKLINK.apk
+          name: WORKLINK-DIAGNOSTIC-APK
+          path: WORKLINK-DIAGNOSTIC.apk
           retention-days: 30
